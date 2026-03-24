@@ -1,9 +1,6 @@
-// Simple file-based user store for development.
-// In production, replace with a real database.
-import fs from "fs";
-import path from "path";
-
-const DB_PATH = path.join(process.cwd(), "data", "users.json");
+// User store backed by Supabase.
+// Table: public.users (id uuid, email text unique, password_hash text)
+import { supabaseAdmin } from "@/lib/supabase";
 
 export interface StoredUser {
   id: string;
@@ -11,27 +8,21 @@ export interface StoredUser {
   passwordHash: string;
 }
 
-function readUsers(): StoredUser[] {
-  try {
-    if (!fs.existsSync(DB_PATH)) return [];
-    return JSON.parse(fs.readFileSync(DB_PATH, "utf-8"));
-  } catch {
-    return [];
-  }
+export async function getUser(email: string): Promise<StoredUser | undefined> {
+  const { data } = await supabaseAdmin
+    .from("users")
+    .select("id, email, password_hash")
+    .ilike("email", email)
+    .maybeSingle();
+
+  if (!data) return undefined;
+  return { id: data.id, email: data.email, passwordHash: data.password_hash };
 }
 
-function writeUsers(users: StoredUser[]) {
-  const dir = path.dirname(DB_PATH);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(DB_PATH, JSON.stringify(users, null, 2));
-}
-
-export function getUser(email: string): StoredUser | undefined {
-  return readUsers().find((u) => u.email.toLowerCase() === email.toLowerCase());
-}
-
-export function createUser(user: StoredUser) {
-  const users = readUsers();
-  users.push(user);
-  writeUsers(users);
+export async function createUser(user: StoredUser): Promise<void> {
+  await supabaseAdmin.from("users").insert({
+    id: user.id,
+    email: user.email,
+    password_hash: user.passwordHash,
+  });
 }
