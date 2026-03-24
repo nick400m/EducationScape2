@@ -10,7 +10,7 @@ export default function NavBar() {
     { label: "🏠 Home", href: "/" },
     { label: "✨ Features", href: "/#features" },
     { label: "📧 Contact", href: "/#contact" },
-    { label: "📖 Guestbook", href: "#guestbook" },
+    { label: "📖 Guestbook", href: "/guestbook" },
     { label: "🔗 Cool Links", href: "#links" },
     { label: "❓ FAQ", href: "#faq" },
   ];

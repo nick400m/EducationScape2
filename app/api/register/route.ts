@@ -13,13 +13,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
   }
 
-  const existing = getUser(email);
+  const existing = await getUser(email);
   if (existing) {
     return NextResponse.json({ error: "An account with that email already exists." }, { status: 409 });
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  createUser({ id: randomUUID(), email, passwordHash });
+  await createUser({ id: randomUUID(), email, passwordHash });
 
   return NextResponse.json({ success: true }, { status: 201 });
 }
